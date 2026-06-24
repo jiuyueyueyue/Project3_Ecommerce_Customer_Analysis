@@ -1,4 +1,77 @@
-venv/
+# ===========================================================================
+# Project3: 跨境电商运营AI自动化分析系统 - .gitignore
+# ===========================================================================
+
+# ---- Python 字节码 ----
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+
+# ---- 虚拟环境 ----
+venv/
+.venv/
+env/
+.env/
+pythonenv/
+
+# ---- 环境变量（含 API Key，严禁提交） ----
+.env
+*.env.local
+*.env.production
+
+# ---- IDE 配置 ----
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
+Thumbs.db
+
+# ---- 向量数据库（较大，且可重建） ----
+vector_store/
+!vector_store/.gitkeep
+chroma_db/
+
+# ---- 日志文件 ----
+output/logs/
+*.log
+logs/
+
+# ---- 模型文件（较大，且可重新训练） ----
+output/models/*.pkl
+models/*.pkl
+*.pkl
+
+# ---- 缓存 ----
+.cache/
+*.cache
+.ipynb_checkpoints/
+
+# ---- 输出报表（包含业务数据） ----
+output/reports/*.md
+output/reports/*.html
+output/reports/*.pdf
+
+# ---- Jupyter Notebook ----
+.ipynb_checkpoints/
+*.ipynb
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 临时文件 ----
+*.tmp
+*.temp
+*.bak
+
+# ---- 数据文件（较大CSV文件） ----
+# 如需版本控制数据，请取消下行注释并单独 git add
+# data/raw/*.csv
+# data/processed/*.csv
