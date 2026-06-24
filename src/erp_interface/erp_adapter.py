@@ -1,267 +1,185 @@
 """
 erp_adapter.py
 ==============
-ERP 系统抽象适配器 —— 定义扩展接口规范，后续可按需对接具体 ERP 系统。
+ERP 系统抽象适配器 —— 定义标准化对接接口规范。
 
-设计模式：
-    1. 适配器模式（Adapter Pattern）：统一外部系统接口
-    2. 抽象基类定义接口契约，子类实现具体对接逻辑
+================================================================================
+商业化集成思路（面试/简历可重点描述）
+================================================================================
 
-迭代路线（面试/简历可描述）：
-    Phase 1: 抽象接口定义（当前阶段）
-    Phase 2: REST API 对接具体 ERP 系统
-    Phase 3: 消息队列（Kafka/RabbitMQ）实时数据同步
-    Phase 4: Webhook 事件驱动 + 自动化工作流闭环
+一、为什么需要 ERP 对接？
+    当前 biz_api_mock 返回的是硬编码仿真数据。
+    生产环境下，订单状态、物流轨迹、库存余量必须来自真实 ERP 系统。
+    本模块定义了标准化接口，使上层 agent_workflow 无须感知底层 ERP 品牌。
+
+二、对接目标系统
+    - 电商 ERP：     金蝶 K/3 Cloud、用友 U8、管易 ERP、旺店通
+    - 跨境电商 ERP：  领星 ERP、马帮 ERP、店小秘
+    - 物流平台：     快递鸟、菜鸟物流云、17TRACK
+    - 电商平台 API：  Shopify、淘宝开放平台、抖音电商
+
+三、对接方式（按复杂度递增）
+    方式A - REST API 直连：
+        优点：开发快、维护简单
+        缺点：耦合强、各 ERP 接口异构
+        适用：初期 MVP 阶段，对接 1~2 个主要 ERP
+
+    方式B - 适配器模式（本模块实现）：
+        优点：上层统一调用，下层按品牌切换
+        缺点：适配器需逐个实现
+        适用：多品牌 ERP 共存的中型电商
+
+    方式C - 消息队列解耦（Kafka/RabbitMQ）：
+        优点：实时同步、削峰填谷、异步解耦
+        缺点：运维复杂
+        适用：大促期间高并发、多系统数据同步
+
+    方式D - 集成平台（MuleSoft / Apache Camel）：
+        优点：低代码、可视化编排
+        缺点：成本高
+        适用：大型企业多系统集成
+
+四、落地方案（推荐路径）
+    Phase 1 (2周):  Mock 接口验证 + 抽象适配器定义（当前阶段）
+    Phase 2 (4周):  对接目标 ERP REST API，实现 KingdeeAdapter
+    Phase 3 (2周):  异常补偿（重试/降级/告警）
+    Phase 4 (4周):  消息队列异步同步 + 全链路压测
+    Phase 5 (长期):  Webhook 事件驱动 + 全流程自动化
+
+五、关键设计原则
+    1. 接口隔离：上层代码依赖抽象（ERPAdapter），不依赖具体实现
+    2. 数据一致性：订单状态变更使用乐观锁 + 版本号
+    3. 降级策略：ERP 不可用时使用本地缓存数据兜底（biz_api_mock 作为 fallback）
+    4. 可观测性：每次 ERP 调用记录耗时/成功/失败指标
+
+================================================================================
 """
+
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Union
-
-from utils.logger import get_logger
-
-logger = get_logger(__name__)
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class ERPAdapter(ABC):
     """ERP 系统抽象适配器基类。
 
-    定义标准化的数据交互接口，子类需实现具体对接逻辑。
+    子类需实现具体对接逻辑：
+        - KingdeeERPAdapter  → 金蝶 K/3 Cloud
+        - YongyouERPAdapter  → 用友 U8
+        - GuanyiERPAdapter   → 管易 ERP
+        - ShopifyAdapter     → Shopify Admin API
+        - TiktokShopAdapter  → 抖音电商开放平台
 
-    核心接口：
-        1. sync_orders()       - 订单数据同步
-        2. query_inventory()   - 库存查询
-        3. track_logistics()   - 物流追踪
-        4. sync_customers()    - 客户信息同步
-        5. health_check()      - 连接健康检查
+    接口规范:
+        connect()         建立连接 + 鉴权
+        sync_orders()     订单同步（增量/全量）
+        query_inventory()  库存查询（按 SKU / 按仓库）
+        track_logistics()  物流轨迹查询
+        sync_returns()     退货/退款单同步
+        health_check()     连接健康检查
     """
 
-    def __init__(self, system_name: str = "UnknownERP"):
-        """初始化适配器。
-
-        Args:
-            system_name: ERP 系统名称（用于日志标识）
-        """
+    def __init__(self, system_name: str = "GenericERP") -> None:
         self.system_name = system_name
         self._connected = False
-        logger.info("ERP 适配器已注册: %s", system_name)
 
+    # -- 连接管理 --
     @abstractmethod
     def connect(self, **credentials) -> bool:
-        """建立与 ERP 系统的连接。
+        """建立 ERP 连接。
 
-        Args:
-            **credentials: 连接凭证（API Key / Token / 用户名密码等）
-
-        Returns:
-            bool: 连接成功返回 True
+        典型实现：
+            KingdeeAdapter:
+                requests.post(f"{base_url}/oauth/token",
+                    json={"client_id": cid, "client_secret": secret})
+            ShopifyAdapter:
+                session = shopify.Session(store_url, api_version, access_token)
         """
         ...
 
-    @abstractmethod
-    def sync_orders(
-        self,
-        start_date: datetime,
-        end_date: Optional[datetime] = None,
-        status: Optional[str] = None,
-    ) -> List[Dict[str, Any]]:
-        """从 ERP 系统同步订单数据。
-
-        Args:
-            start_date: 同步起始日期
-            end_date: 同步结束日期（None=至今）
-            status: 订单状态过滤（None=全部）
-
-        Returns:
-            List[Dict]: 订单数据列表
-        """
-        ...
-
-    @abstractmethod
-    def query_inventory(
-        self,
-        sku_ids: Optional[List[str]] = None,
-        warehouse_id: Optional[str] = None,
-    ) -> Dict[str, Dict[str, Any]]:
-        """查询实时库存信息。
-
-        Args:
-            sku_ids: SKU ID 列表（None=全部）
-            warehouse_id: 仓库ID（None=全部仓库）
-
-        Returns:
-            Dict[str, Dict]: {sku_id: {quantity, location, ...}}
-        """
-        ...
-
-    @abstractmethod
-    def track_logistics(
-        self,
-        tracking_numbers: List[str],
-    ) -> Dict[str, Dict[str, Any]]:
-        """查询物流轨迹信息。
-
-        Args:
-            tracking_numbers: 物流单号列表
-
-        Returns:
-            Dict[str, Dict]: {tracking_no: {status, location, estimated_delivery, ...}}
-        """
-        ...
-
-    @abstractmethod
-    def sync_customers(
-        self,
-        customer_ids: Optional[List[str]] = None,
-    ) -> List[Dict[str, Any]]:
-        """同步客户信息。
-
-        Args:
-            customer_ids: 客户ID列表（None=全部）
-
-        Returns:
-            List[Dict]: 客户数据列表
-        """
-        ...
-
-    def health_check(self) -> Dict[str, Any]:
-        """连接健康检查。
-
-        Returns:
-            Dict: {"status": str, "latency_ms": float, "message": str}
-        """
-        return {
-            "status": "not_implemented",
-            "latency_ms": 0.0,
-            "message": f"{self.system_name} 适配器未实现具体连接逻辑",
-        }
+    def disconnect(self) -> None:
+        """断开连接。"""
+        self._connected = False
 
     @property
     def is_connected(self) -> bool:
-        """是否已连接 ERP 系统。"""
         return self._connected
 
-    def disconnect(self) -> None:
-        """断开 ERP 连接。"""
-        self._connected = False
-        logger.info("已断开 ERP 连接: %s", self.system_name)
-
-
-class MockERPAdapter(ERPAdapter):
-    """模拟 ERP 适配器 —— 用于开发测试，返回示例数据。
-
-    在实际对接前可验证业务逻辑是否正确。
-    """
-
-    def __init__(self):
-        super().__init__(system_name="MockERP")
-
-    def connect(self, **credentials) -> bool:
-        logger.info("MockERP 连接成功（模拟模式）")
-        self._connected = True
-        return True
-
+    # -- 订单同步 --
+    @abstractmethod
     def sync_orders(
         self,
-        start_date: datetime,
-        end_date: Optional[datetime] = None,
-        status: Optional[str] = None,
-    ) -> List[Dict[str, Any]]:
-        logger.info(
-            "MockERP: 模拟同步订单 [%s ~ %s]",
-            start_date.date(),
-            (end_date or datetime.now()).date(),
-        )
-        return [
-            {
-                "order_id": "MOCK-001",
-                "customer_id": "C00001",
-                "status": "已发货",
-                "total_amount": 299.00,
-                "created_at": start_date.isoformat(),
-            }
-        ]
+        start_time: datetime,
+        end_time: Optional[datetime] = None,
+        status_filter: Optional[List[str]] = None,
+        page_size: int = 100,
+    ) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+        """同步订单数据。
 
+        Returns:
+            (orders, next_cursor):
+                orders:      本批订单列表
+                next_cursor: 下一页游标（None=已全部同步）
+
+        典型返回格式:
+            [{
+                "order_id": "SO202501001",
+                "platform_order_id": "TB123456789",
+                "status": "shipped",
+                "amount": 299.00,
+                "items": [{"sku": "PROD001", "qty": 2}],
+                "customer_name": "张三",
+                "shipping_address": "...",
+                "created_at": "2025-01-15T10:30:00",
+                "updated_at": "2025-01-15T14:00:00",
+            }]
+        """
+        ...
+
+    # -- 库存查询 --
+    @abstractmethod
     def query_inventory(
         self,
-        sku_ids: Optional[List[str]] = None,
-        warehouse_id: Optional[str] = None,
+        sku_list: Optional[List[str]] = None,
+        warehouse_code: Optional[str] = None,
     ) -> Dict[str, Dict[str, Any]]:
-        logger.info("MockERP: 模拟查询库存 [sku=%s]",
-                      sku_ids or "ALL")
-        return {
-            "PROD001": {"quantity": 150, "warehouse": "上海仓", "status": "充足"},
-            "PROD002": {"quantity": 5, "warehouse": "深圳仓", "status": "预警"},
-        }
+        """查询实时库存。
 
+        Returns:
+            {sku: {"quantity": int, "available": int, "warehouse": str, "updated_at": str}}
+        """
+        ...
+
+    # -- 物流追踪 --
+    @abstractmethod
     def track_logistics(
         self,
         tracking_numbers: List[str],
+        carrier_code: Optional[str] = None,
     ) -> Dict[str, Dict[str, Any]]:
-        logger.info("MockERP: 模拟追踪物流 [%s]", tracking_numbers)
-        return {
-            tn: {
-                "status": "运输中",
-                "location": "上海分拣中心",
-                "estimated_delivery": "2025-01-20",
-            }
-            for tn in tracking_numbers
-        }
+        """查询物流轨迹。
 
-    def sync_customers(
+        Returns:
+            {tracking_no: {"status": str, "details": [...], "estimated_delivery": str}}
+        """
+        ...
+
+    # -- 售后同步 --
+    @abstractmethod
+    def sync_returns(
         self,
-        customer_ids: Optional[List[str]] = None,
+        start_time: datetime,
+        end_time: Optional[datetime] = None,
     ) -> List[Dict[str, Any]]:
-        logger.info("MockERP: 模拟同步客户 [%s]",
-                      customer_ids or "ALL")
-        return [
-            {
-                "customer_id": "C00001",
-                "name": "测试客户A",
-                "level": "VIP",
-                "total_spent": 15000.00,
-            }
-        ]
+        """同步退货/退款单。"""
+        ...
 
-
-# ============================================================================
-# 适配器工厂
-# ============================================================================
-_SUPPORTED_ERP_SYSTEMS: Dict[str, type] = {
-    "mock": MockERPAdapter,
-    # 后续扩展：
-    # "kingdee": KingdeeERPAdapter,
-    # "yongyou": YongyouERPAdapter,
-    # "sap": SAPERPAdapter,
-    # "shopify": ShopifyAdapter,
-}
-
-
-def create_erp_adapter(
-    system_type: str = "mock",
-    **kwargs,
-) -> Optional[ERPAdapter]:
-    """工厂函数：根据系统类型创建对应的 ERP 适配器。
-
-    Args:
-        system_type: ERP 系统类型标识（"mock" / "kingdee" / "sap" 等）
-        **kwargs: 传递给适配器构造函数的参数
-
-    Returns:
-        ERPAdapter | None: 适配器实例（不支持的类型返回 None）
-
-    Example:
-        >>> adapter = create_erp_adapter("mock")
-        >>> adapter.connect()
-        >>> orders = adapter.sync_orders(datetime(2025, 1, 1))
-    """
-    adapter_class = _SUPPORTED_ERP_SYSTEMS.get(system_type.lower())
-
-    if adapter_class is None:
-        available = list(_SUPPORTED_ERP_SYSTEMS.keys())
-        logger.error(
-            "不支持的 ERP 系统: '%s'。支持: %s", system_type, available
-        )
-        return None
-
-    logger.info("创建 ERP 适配器: %s", system_type)
-    return adapter_class(**kwargs)
+    # -- 健康检查 --
+    def health_check(self) -> Dict[str, Any]:
+        """连接健康检查（含延迟）。"""
+        return {
+            "system": self.system_name,
+            "connected": self._connected,
+            "status": "not_implemented",
+            "message": "适配器未实现具体连接逻辑",
+        }
