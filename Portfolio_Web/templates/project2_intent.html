@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}意图识别演示 — Project 2{% endblock %}
+
+{% block content %}
+<div class="project-page-header">
+    <h1>🧠 NLU 意图识别引擎</h1>
+    <p class="project-subtitle">
+        电商智能客服多标签意图分类 · 六大品类 + 路由策略分发
+    </p>
+</div>
+
+<div class="intent-container">
+    <!-- 模型状态 -->
+    <div class="status-bar" id="modelStatusBar">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">检查模型状态中...</span>
+    </div>
+
+    <!-- 输入区域 -->
+    <div class="intent-input-section">
+        <label class="input-label">输入用户问句</label>
+        <div class="intent-input-row">
+            <input
+                type="text"
+                id="intentInput"
+                class="intent-input"
+                placeholder="例如：我的订单什么时候发货？"
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') predictIntent()"
+            />
+            <button class="btn btn-primary" id="predictBtn" onclick="predictIntent()">
+                识别意图
+            </button>
+        </div>
+        <div class="threshold-row">
+            <label class="threshold-label">
+                置信度阈值: <strong id="thresholdValue">0.30</strong>
+            </label>
+            <input
+                type="range"
+                id="thresholdSlider"
+                class="threshold-slider"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.3"
+                oninput="updateThreshold(this.value)"
+            />
+        </div>
+        <div class="intent-examples">
+            <span class="example-label">快速测试:</span>
+            <button class="example-btn" onclick="testExample('我的订单什么时候发货？')">订单查询</button>
+            <button class="example-btn" onclick="testExample('如何退货退款？')">售后退换</button>
+            <button class="example-btn" onclick="testExample('这款手机有什么颜色？')">售前咨询</button>
+            <button class="example-btn" onclick="testExample('物流到哪了？')">物流查询</button>
+            <button class="example-btn" onclick="testExample('我要投诉你们')">投诉纠纷</button>
+            <button class="example-btn" onclick="testExample('今天天气真好')">闲聊测试</button>
+        </div>
+    </div>
+
+    <!-- 结果展示 -->
+    <div class="results-section" id="resultsSection" style="display:none;">
+        <h3 class="results-title">识别结果 — <span id="resultInput"></span></h3>
+        <div id="resultsList"></div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="results-empty" id="resultsEmpty">
+        <div class="empty-icon">🧠</div>
+        <p>输入用户问句，点击「识别意图」查看 NLU 模型分类结果</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/project2.js') }}"></script>
+{% endblock %}

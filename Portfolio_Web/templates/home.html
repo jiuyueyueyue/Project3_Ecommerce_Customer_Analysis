@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}AIoT 电商智能客服 — 作品集首页{% endblock %}
+
+{% block content %}
+<!-- Hero 区域 -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">AIoT 电商智能客服系统</h1>
+        <p class="hero-subtitle">端到端技术演示平台 — 从数据底座到对话交互的完整技术链路</p>
+        <div class="hero-badges">
+            <span class="badge badge-primary">对标京小智</span>
+            <span class="badge badge-primary">对标飞鸽</span>
+            <span class="badge badge-accent">三段式架构</span>
+        </div>
+        <div class="hero-desc">
+            <p>本项目构建了一套完整的电商智能客服技术体系，涵盖<strong>数据清洗预处理流水线</strong>、<strong>NLU 意图识别引擎</strong>、<strong>端到端 RAG 智能客服系统</strong>三大核心模块。技术架构对标京东「京小智」与抖音「飞鸽」商用智能客服平台，实现了从语料生产、语义理解到多轮对话的全链路闭环。</p>
+        </div>
+        <div class="hero-actions">
+            <a href="/project3" class="btn btn-primary btn-lg">💬 体验智能客服</a>
+            <a href="/project2" class="btn btn-outline btn-lg">🧠 测试意图识别</a>
+            <a href="/project1" class="btn btn-outline btn-lg">📊 查看数据处理</a>
+        </div>
+    </div>
+</section>
+
+<!-- 技术链路图示 -->
+<section class="pipeline-section">
+    <h2 class="section-title">三段式上下游技术链路</h2>
+    <div class="pipeline-flow">
+        <div class="pipeline-node">
+            <div class="pipeline-icon">📊</div>
+            <h3>Project 1</h3>
+            <p class="pipeline-name">数据清洗预处理流水线</p>
+            <p class="pipeline-role">数据底座</p>
+            <ul class="pipeline-features">
+                <li>四类业务数据生成与清洗</li>
+                <li>语料统计分析 & 可视化出图</li>
+                <li>滑动窗口知识库切片</li>
+                <li>RAG 数据集一键导出</li>
+            </ul>
+            <span class="pipeline-arrow">→</span>
+        </div>
+        <div class="pipeline-node">
+            <div class="pipeline-icon">🧠</div>
+            <h3>Project 2</h3>
+            <p class="pipeline-name">NLU 意图识别引擎</p>
+            <p class="pipeline-role">语义理解</p>
+            <ul class="pipeline-features">
+                <li>6 大电商意图分类</li>
+                <li>多标签置信度输出</li>
+                <li>意图 → 路由策略映射</li>
+                <li>TF-IDF + OneVsRest 模型</li>
+            </ul>
+            <span class="pipeline-arrow">→</span>
+        </div>
+        <div class="pipeline-node">
+            <div class="pipeline-icon">💬</div>
+            <h3>Project 3</h3>
+            <p class="pipeline-name">端到端 RAG 智能客服</p>
+            <p class="pipeline-role">对话交互</p>
+            <ul class="pipeline-features">
+                <li>知识库 RAG 问答</li>
+                <li>多轮对话上下文管理</li>
+                <li>意图路由 & 任务编排</li>
+                <li>订单模拟 / 转人工 / 风控</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- 项目卡片 -->
+<section class="cards-section">
+    <h2 class="section-title">在线演示</h2>
+    <div class="cards-grid">
+        <div class="card">
+            <div class="card-icon">💬</div>
+            <h3 class="card-title">智能客服对话系统</h3>
+            <p class="card-desc">仿电商在线客服界面，支持知识库问答、多轮对话、意图路由、订单模拟查询、自动转人工、风控校验。完整展示商用级客服交互逻辑。</p>
+            <div class="card-tags">
+                <span class="tag">RAG</span>
+                <span class="tag">多轮对话</span>
+                <span class="tag">意图路由</span>
+                <span class="tag">LangChain</span>
+            </div>
+            <a href="/project3" class="btn btn-primary card-btn">进入演示 →</a>
+        </div>
+        <div class="card">
+            <div class="card-icon">🧠</div>
+            <h3 class="card-title">意图识别 NLU 引擎</h3>
+            <p class="card-desc">输入用户问句，实时返回六大分类意图及置信度数值。直观展示 NLU 语义理解模型的效果与路由策略分发逻辑。</p>
+            <div class="card-tags">
+                <span class="tag">多标签分类</span>
+                <span class="tag">TF-IDF</span>
+                <span class="tag">意图路由</span>
+                <span class="tag">scikit-learn</span>
+            </div>
+            <a href="/project2" class="btn btn-primary card-btn">进入演示 →</a>
+        </div>
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <h3 class="card-title">数据预处理流水线</h3>
+            <p class="card-desc">上传 CSV 原始语料，在线触发清洗分析流程。展示统计文字描述与可视化图表预览，验证数据底座的生产能力。</p>
+            <div class="card-tags">
+                <span class="tag">数据清洗</span>
+                <span class="tag">可视化</span>
+                <span class="tag">知识库切片</span>
+                <span class="tag">pandas</span>
+            </div>
+            <a href="/project1" class="btn btn-primary card-btn">进入演示 →</a>
+        </div>
+    </div>
+</section>
+
+<!-- 技术栈 -->
+<section class="tech-section">
+    <h2 class="section-title">核心技术栈</h2>
+    <div class="tech-grid">
+        <div class="tech-item">Python</div>
+        <div class="tech-item">Flask</div>
+        <div class="tech-item">scikit-learn</div>
+        <div class="tech-item">pandas</div>
+        <div class="tech-item">NumPy</div>
+        <div class="tech-item">Matplotlib</div>
+        <div class="tech-item">LangChain</div>
+        <div class="tech-item">ChromaDB</div>
+        <div class="tech-item">RAG</div>
+        <div class="tech-item">TF-IDF</div>
+        <div class="tech-item">jieba</div>
+        <div class="tech-item">Gunicorn</div>
+    </div>
+</section>
+{% endblock %}

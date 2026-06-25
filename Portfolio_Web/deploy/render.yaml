@@ -1,0 +1,20 @@
+# Render.com Blueprint 配置文件
+# 使用方式: 在 Render Dashboard 中创建新的 Web Service，
+# 选择 "Deploy from Git repository"，Render 会自动识别此文件
+
+services:
+  - type: web
+    name: aiot-cs-portfolio
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app -c gunicorn_config.py
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: FLASK_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+    autoDeploy: true

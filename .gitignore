@@ -1,0 +1,55 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environment
+venv/
+.env
+*.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files (large generated data)
+*.csv
+!**/requirements.txt
+!**/README.md
+data/raw/*.csv
+data/processed/*.csv
+data/output/*.csv
+data/output/pipeline.log
+data/output/*.png
+**/output/logs/
+**/output/reports/*.md
+**/output/models/*.pkl
+
+# Generated charts
+static/img/*.png
+
+# Logs
+*.log
+
+# Vector store (can be regenerated)
+vector_store/
+
+# Uploads
+Portfolio_Web/data/uploads/*
+!Portfolio_Web/data/uploads/.gitkeep
+
+# Project-specific temp files
+_batch*.py
+batch*.py
+test_*.py

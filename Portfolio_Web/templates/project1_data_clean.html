@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}数据处理演示 — Project 1{% endblock %}
+
+{% block content %}
+<div class="project-page-header">
+    <h1>📊 数据清洗预处理流水线</h1>
+    <p class="project-subtitle">
+        电商智能客服知识库数据底座 · 语料清洗 → 统计分析 → 可视化出图 → RAG 数据集导出
+    </p>
+</div>
+
+<div class="dataclean-container">
+    <!-- 上传区域 -->
+    <div class="upload-section">
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📁</div>
+            <p class="upload-text">拖拽 CSV 文件到此处，或点击选择文件</p>
+            <p class="upload-hint">支持 .csv 格式，推荐包含文本列的电商语料数据</p>
+            <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="handleFileSelect(event)">
+            <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">选择文件</button>
+        </div>
+        <div class="upload-info" id="uploadInfo" style="display:none;">
+            <span class="file-name" id="fileName"></span>
+            <button class="btn btn-primary" id="processBtn" onclick="processFile()">开始清洗分析</button>
+            <button class="btn btn-outline btn-sm" onclick="resetUpload()">取消</button>
+        </div>
+        <div class="upload-progress" id="uploadProgress" style="display:none;">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">处理中...</p>
+        </div>
+    </div>
+
+    <!-- 统计结果 -->
+    <div class="stats-section" id="statsSection" style="display:none;">
+        <h3>📈 数据统计摘要</h3>
+        <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <!-- 图表预览 -->
+    <div class="charts-section" id="chartsSection" style="display:none;">
+        <h3>📉 可视化图表</h3>
+        <div class="charts-grid" id="chartsGrid"></div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="dataclean-empty" id="datacleanEmpty">
+        <div class="empty-icon">📊</div>
+        <p>上传 CSV 语料文件，在线演示数据清洗、统计分析与可视化输出全流程</p>
+        <p class="dataclean-tech-note">
+            清洗流程：空白清理 → 长度过滤 → 文本去重 → 空值过滤<br>
+            分析维度：类型占比 · 长度分布 · 品类分布 · 场景分布
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/project1.js') }}"></script>
+{% endblock %}

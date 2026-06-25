@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}智能客服对话演示 — Project 3{% endblock %}
+
+{% block content %}
+<div class="project-page-header">
+    <h1>💬 端到端 RAG 智能客服系统</h1>
+    <p class="project-subtitle">
+        对标京东京小智、抖音飞鸽商用客服平台 · 完整会话管理链路
+    </p>
+</div>
+
+<div class="chat-container">
+    <!-- 会话信息栏 -->
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <span class="chat-status" id="chatStatus">🤖 在线</span>
+            <span class="chat-session-info">会话: <code id="sessionId">—</code></span>
+        </div>
+        <div class="chat-header-right">
+            <span class="chat-stat">轮次: <strong id="turnCount">0</strong></span>
+            <button class="btn btn-sm btn-outline" onclick="resetChat()">🔄 重置会话</button>
+        </div>
+    </div>
+
+    <!-- 消息列表 -->
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty-hint" id="chatEmptyHint">
+            <div class="chat-empty-icon">💬</div>
+            <p>欢迎使用 AIoT 电商智能客服</p>
+            <p class="chat-empty-sub">您可以尝试询问以下问题：</p>
+            <div class="quick-questions">
+                <button class="quick-q" onclick="sendQuickQuestion('如何申请退货退款？')">如何申请退货退款？</button>
+                <button class="quick-q" onclick="sendQuickQuestion('我的订单什么时候发货？')">我的订单什么时候发货？</button>
+                <button class="quick-q" onclick="sendQuickQuestion('我要投诉')">我要投诉</button>
+                <button class="quick-q" onclick="sendQuickQuestion('快递到哪了？')">快递到哪了？</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 输入区域 -->
+    <div class="chat-input-area" id="chatInputArea">
+        <div class="chat-input-row">
+            <input
+                type="text"
+                id="chatInput"
+                class="chat-input"
+                placeholder="输入您的问题..."
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') sendMessage()"
+            />
+            <button class="btn btn-primary btn-send" id="sendBtn" onclick="sendMessage()">
+                发送
+            </button>
+        </div>
+        <div class="chat-transfer-notice" id="transferNotice" style="display:none;">
+            ⚠️ 当前会话已转接人工客服，如需继续对话请重置会话
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/project3.js') }}"></script>
+{% endblock %}
