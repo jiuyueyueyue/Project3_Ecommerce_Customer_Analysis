@@ -53,3 +53,5 @@ Portfolio_Web/data/uploads/*
 _batch*.py
 batch*.py
 test_*.py
+
+label_distribution.png
